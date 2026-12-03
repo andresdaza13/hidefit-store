@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: head}"></head>
+<body>
+<div th:replace="~{fragmentos :: navbar}"></div>
+<main>
+  <h2>Administración de Usuarios y Roles (PKG_USUARIO)</h2>
+
+  <div class="card">
+    <h3>Registrar Nuevo Usuario</h3>
+    <p class="nota">El trigger <code>TRG_USUARIO_FORMATO_BIU</code> normaliza el correo a minúsculas y verifica el formato <code>usuario@dominio.ext</code>.</p>
+    <form method="post" th:action="@{/usuarios/crear}" th:object="${nuevoUsuario}" class="grid-3">
+      <div><label>Nombre</label><input th:field="*{nombre}" required></div>
+      <div><label>Apellido</label><input th:field="*{apellido}" required></div>
+      <div><label>Correo Electrónico</label><input th:field="*{correo}" required placeholder="ejemplo@hidefit.com"></div>
+      <div><label>Teléfono</label><input th:field="*{telefono}"></div>
+      <div><label>Dirección</label><input th:field="*{direccion}"></div>
+      <div><label>Contraseña</label><input type="password" th:field="*{password}" required></div>
+      <div>
+        <label>Rol en el Sistema</label>
+        <select th:field="*{idRol}">
+          <option value="3">CLIENTE (Compras y consultas)</option>
+          <option value="2">VENDEDOR (Punto físico POS)</option>
+          <option value="1">ADMINISTRADOR (Control total)</option>
+        </select>
+      </div>
+      <div style="align-self:flex-end;">
+        <button class="btn">Registrar Usuario</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+      <h3 style="margin:0;">Usuarios Registrados</h3>
+      <form method="get" th:action="@{/usuarios}" class="inline-form">
+        <select name="rol" onchange="this.form.submit()" style="width:200px;">
+          <option value="">Todos los roles</option>
+          <option value="1" th:selected="${rolActual == 1}">ADMINISTRADOR</option>
+          <option value="2" th:selected="${rolActual == 2}">VENDEDOR</option>
+          <option value="3" th:selected="${rolActual == 3}">CLIENTE</option>
+        </select>
+      </form>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>ID</th><th>Nombre Completo</th><th>Correo</th><th>Teléfono</th><th>Rol</th><th>Estado</th><th>Acciones</th></tr>
+        </thead>
+        <tbody>
+          <tr th:each="u : ${usuarios}">
+            <td th:text="${u.idUsuario}"></td>
+            <td><strong th:text="${u.nombreCompleto}"></strong></td>
+            <td th:text="${u.correo}"></td>
+            <td th:text="${u.telefono}"></td>
+            <td><span class="pill pill-blue" th:text="${u.rolNombre}"></span></td>
+            <td>
+              <span class="pill" th:classappend="${u.estado == 'ACTIVO'} ? 'pill-ok' : 'pill-bad'" th:text="${u.estado}"></span>
+            </td>
+            <td class="inline-form">
+              <form method="post" th:action="@{/usuarios/actualizar}" class="inline-form">
+                <input type="hidden" name="idUsuario" th:value="${u.idUsuario}">
+                <input type="hidden" name="telefono" th:value="${u.telefono}">
+                <input type="hidden" name="direccion" th:value="${u.direccion}">
+                <input type="hidden" name="estado" th:value="${u.estado == 'ACTIVO'} ? 'INACTIVO' : 'ACTIVO'">
+                <button class="btn btn-sm btn-outline" th:text="${u.estado == 'ACTIVO'} ? 'Inactivar' : 'Activar'"></button>
+              </form>
+              <form method="post" th:action="@{/usuarios/eliminar/{id}(id=${u.idUsuario})}"
+                    onsubmit="return confirm('¿Eliminar usuario? Si tiene ventas asociadas, Oracle lanzará excepción ORA-20004.');">
+                <button class="btn btn-sm btn-danger">Eliminar</button>
+              </form>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</main>
+</body>
+</html>

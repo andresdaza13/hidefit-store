@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: head}"></head>
+<body>
+<div th:replace="~{fragmentos :: navbar}"></div>
+<main>
+  <h2>Facturación &amp; Gestión de Pedidos (PKG_VENTA)</h2>
+
+  <div class="card">
+    <h3>Nueva Orden / Factura</h3>
+    <p class="nota">El trigger <code>TRG_VENTA_VALIDACION_BIU</code> valida que la fecha no sea futura y que cliente/vendedor estén ACTIVOS con su rol correcto.</p>
+    <form method="post" th:action="@{/ventas/crear}" class="grid-3">
+      <div>
+        <label>Fecha de Venta</label>
+        <input type="date" name="fechaVenta" th:value="${hoy}" required>
+      </div>
+      <div>
+        <label>Método de Pago</label>
+        <select name="metodoPago" required>
+          <option value="NEQUI">NEQUI</option>
+          <option value="PSE">PSE</option>
+          <option value="TARJETA">TARJETA</option>
+          <option value="EFECTIVO">EFECTIVO</option>
+          <option value="TRANSFERENCIA">TRANSFERENCIA</option>
+        </select>
+      </div>
+      <div>
+        <label>Estado Inicial</label>
+        <select name="estado">
+          <option value="PENDIENTE">PENDIENTE</option>
+          <option value="PAGADA">PAGADA</option>
+        </select>
+      </div>
+      <div th:if="${usuario.idRol != 3}">
+        <label>Cliente (Rol 3)</label>
+        <select name="idCliente" required>
+          <option th:each="c : ${clientes}" th:value="${c.idUsuario}" th:text="${c.nombreCompleto} + ' (' + ${c.estado} + ')'"></option>
+        </select>
+      </div>
+      <input th:if="${usuario.idRol == 3}" type="hidden" name="idCliente" th:value="${usuario.idUsuario}">
+
+      <div th:if="${usuario.idRol == 1}">
+        <label>Vendedor POS (Opcional = Web)</label>
+        <select name="idVendedor">
+          <option value="">-- CANAL VIRTUAL (WEB) --</option>
+          <option th:each="v : ${vendedores}" th:value="${v.idUsuario}" th:text="${v.nombreCompleto}"></option>
+        </select>
+      </div>
+
+      <div style="align-self:flex-end;">
+        <button class="btn">Crear Factura &amp; Agregar Ítems &rarr;</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="card">
+    <h3>Historial de Facturas</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th># Factura</th>
+            <th>Fecha</th>
+            <th>Cliente</th>
+            <th>Canal / Vendedor</th>
+            <th>Pago</th>
+            <th>Estado</th>
+            <th class="num">Total COP</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="v : ${ventas}">
+            <td><strong th:text="'#' + ${v.idVenta}"></strong></td>
+            <td th:text="${v.fechaFormateada}"></td>
+            <td th:text="${v.clienteNombre}"></td>
+            <td th:text="${v.canalAtencion}"></td>
+            <td th:text="${v.metodoPago}"></td>
+            <td>
+              <span class="pill"
+                    th:classappend="${v.estado == 'ENTREGADA' or v.estado == 'PAGADA'} ? 'pill-ok' : (${v.estado == 'CANCELADA'} ? 'pill-bad' : 'pill-warn')"
+                    th:text="${v.estado}"></span>
+            </td>
+            <td class="num" style="color:#38bdf8; font-weight:700;" th:text="${v.totalCop}"></td>
+            <td class="inline-form">
+              <a class="btn btn-sm" th:href="@{/ventas/{id}(id=${v.idVenta})}">Ver Detalle</a>
+              <form th:if="${usuario.idRol == 1 and v.estado == 'PENDIENTE'}" method="post"
+                    th:action="@{/ventas/{id}/eliminar(id=${v.idVenta})}"
+                    onsubmit="return confirm('¿Eliminar factura pendiente?');">
+                <button class="btn btn-sm btn-danger">Eliminar</button>
+              </form>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</main>
+</body>
+</html>

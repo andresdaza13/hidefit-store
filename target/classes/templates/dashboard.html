@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: head}"></head>
+<body>
+<div th:replace="~{fragmentos :: navbar}"></div>
+<main>
+  <h2>Panel Gerencial &amp; Vista Analítica (VW_ANALISIS_COMERCIAL_HIDEFIT)</h2>
+
+  <div class="grid-3">
+    <div class="kpi">
+      <div class="label">Productos en Catálogo</div>
+      <div class="value" th:text="${totalProductos}">0</div>
+    </div>
+    <div class="kpi">
+      <div class="label" th:text="${usuario.idRol == 3} ? 'Mis Pedidos' : 'Facturas Registradas'">Facturas</div>
+      <div class="value" th:text="${totalVentas}">0</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Rol Activo en Sesión</div>
+      <div class="value" style="font-size:1.3rem;" th:text="${usuario.rolNombre}">ROL</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Rendimiento Comercial por Producto (Vista Oracle en Tiempo Real)</h3>
+    <p class="nota">Datos consultados directamente desde la vista <code>VW_ANALISIS_COMERCIAL_HIDEFIT</code> con formato moneda COP y subconsulta de mejor costo de proveedor.</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Categoría</th>
+            <th>Producto</th>
+            <th>Marca</th>
+            <th>Estado</th>
+            <th class="num">Stock</th>
+            <th class="num">Precio Venta</th>
+            <th class="num">Pedidos</th>
+            <th class="num">Und. Vendidas</th>
+            <th class="num">Ingresos Brutos</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="a : ${analisis}">
+            <td th:text="${a.categoria}"></td>
+            <td><strong th:text="${a.producto}"></strong></td>
+            <td th:text="${a.marca}"></td>
+            <td>
+              <span class="pill"
+                    th:classappend="${a.estadoProducto == 'DISPONIBLE'} ? 'pill-ok' : (${a.estadoProducto == 'AGOTADO'} ? 'pill-bad' : 'pill-warn')"
+                    th:text="${a.estadoProducto}"></span>
+            </td>
+            <td class="num" th:text="${a.stockActual} + ' / min ' + ${a.stockMinimo}"></td>
+            <td class="num" th:text="${a.precioVentaCop}"></td>
+            <td class="num" th:text="${a.numeroPedidos}"></td>
+            <td class="num" th:text="${a.unidadesVendidas}"></td>
+            <td class="num" style="color:#38bdf8; font-weight:700;" th:text="${a.ingresosBrutosCop}"></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: head}"></head>
+<body>
+<div th:replace="~{fragmentos :: navbar}"></div>
+<main>
+  <h2>Diccionario de Datos Oracle (USER_TABLES, USER_CONSTRAINTS &amp; USER_OBJECTS)</h2>
+
+  <div class="card">
+    <h3>1. Estructura de Tablas y Restricciones de Integridad</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Tabla</th>
+            <th class="num">Columnas</th>
+            <th class="num">Primary Keys (PK)</th>
+            <th class="num">Foreign Keys (FK)</th>
+            <th class="num">Checks / Not Null</th>
+            <th class="num">Unique</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="t : ${tablas}">
+            <td><strong style="color:#38bdf8;" th:text="${t.tabla}"></strong></td>
+            <td class="num" th:text="${t.columnas}"></td>
+            <td class="num" th:text="${t.pk}"></td>
+            <td class="num" th:text="${t.fk}"></td>
+            <td class="num" th:text="${t.checksNn}"></td>
+            <td class="num" th:text="${t.uniques}"></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>2. Paquetes PL/SQL, Procedimientos, Triggers, Vistas, Índices y Secuencias</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Tipo de Objeto</th>
+            <th>Nombre del Objeto</th>
+            <th>Subprograma (Procedimiento / Función)</th>
+            <th>Estado Oracle</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="o : ${objetos}">
+            <td><span class="pill pill-blue" th:text="${o.tipoObjeto}"></span></td>
+            <td><strong th:text="${o.nombreObjeto}"></strong></td>
+            <td th:text="${o.procedimientoOFuncion}"></td>
+            <td>
+              <span class="pill" th:classappend="${o.estado == 'VALID'} ? 'pill-ok' : 'pill-bad'" th:text="${o.estado}"></span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HIDEFIT &middot; Sistema Comercial &amp; Inventario</title>
+  <style>
+    :root {
+      --bg-dark: #070b14;
+      --bg-panel: #0f172a;
+      --bg-card: #131c31;
+      --bg-input: #0b1120;
+      --border: #1e293b;
+      --blue-primary: #2563eb;
+      --blue-hover: #1d4ed8;
+      --blue-glow: #38bdf8;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --success-bg: rgba(16, 185, 129, 0.15);
+      --success-border: #10b981;
+      --danger-bg: rgba(239, 68, 68, 0.15);
+      --danger-border: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      margin: 0;
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      line-height: 1.5;
+    }
+    /* NAVBAR MAESTRA */
+    header {
+      background: linear-gradient(90deg, #050811 0%, #0f172a 60%, #0c1938 100%);
+      border-bottom: 1px solid #1e3a8a;
+      padding: 14px 28px;
+      display: flex;
+      gap: 18px;
+      align-items: center;
+      flex-wrap: wrap;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
+    }
+    .brand {
+      font-weight: 800;
+      font-size: 1.35rem;
+      letter-spacing: 1.5px;
+      color: #fff;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-right: auto;
+    }
+    .brand span { color: var(--blue-glow); }
+    nav { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    nav a {
+      color: var(--text-muted);
+      text-decoration: none;
+      padding: 7px 13px;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: all 0.2s;
+    }
+    nav a:hover {
+      color: #fff;
+      background: rgba(37, 99, 235, 0.2);
+    }
+    .user-badge {
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: var(--blue-glow);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    main {
+      max-width: 1280px;
+      margin: 26px auto;
+      padding: 0 20px;
+    }
+    h1, h2, h3 { color: #fff; margin-top: 0; }
+    h2 {
+      font-size: 1.45rem;
+      border-left: 4px solid var(--blue-primary);
+      padding-left: 12px;
+      margin-bottom: 18px;
+    }
+    .card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 22px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 22px; }
+    .kpi {
+      background: linear-gradient(145deg, #0f172a, #172554);
+      border: 1px solid #1e3a8a;
+      border-radius: 10px;
+      padding: 18px;
+    }
+    .kpi .label { color: var(--text-muted); font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.8px; }
+    .kpi .value { color: var(--blue-glow); font-size: 1.75rem; font-weight: 700; margin-top: 4px; }
+
+    /* TABLAS */
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--bg-panel);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    th, td {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      font-size: 0.9rem;
+    }
+    th {
+      background: #0b132b;
+      color: var(--blue-glow);
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 0.78rem;
+      letter-spacing: 0.6px;
+    }
+    tr:hover td { background: rgba(30, 58, 138, 0.18); }
+    td.num, th.num { text-align: right; }
+
+    /* FORMULARIOS */
+    label {
+      display: block;
+      margin-top: 12px;
+      margin-bottom: 4px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #cbd5e1;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 12px;
+      background: var(--bg-input);
+      border: 1px solid #334155;
+      border-radius: 6px;
+      color: #fff;
+      font-size: 0.92rem;
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--blue-glow);
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25);
+    }
+
+    /* BOTONES */
+    .btn {
+      display: inline-block;
+      padding: 8px 15px;
+      border-radius: 6px;
+      border: none;
+      background: var(--blue-primary);
+      color: #fff;
+      font-weight: 600;
+      font-size: 0.88rem;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+    .btn:hover { background: var(--blue-hover); }
+    .btn-sm { padding: 5px 10px; font-size: 0.8rem; }
+    .btn-outline { background: transparent; border: 1px solid var(--blue-primary); color: var(--blue-glow); }
+    .btn-outline:hover { background: rgba(37, 99, 235, 0.2); }
+    .btn-danger { background: #dc2626; }
+    .btn-danger:hover { background: #b91c1c; }
+
+    /* PILLS DE ESTADO */
+    .pill {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      display: inline-block;
+    }
+    .pill-ok { background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid #059669; }
+    .pill-warn { background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid #d97706; }
+    .pill-bad { background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid #dc2626; }
+    .pill-blue { background: rgba(56, 189, 248, 0.18); color: #38bdf8; border: 1px solid #0284c7; }
+
+    /* ALERTAS */
+    .aviso {
+      padding: 12px 16px;
+      border-radius: 8px;
+      margin-bottom: 18px;
+      font-weight: 500;
+    }
+    .aviso.ok { background: var(--success-bg); border: 1px solid var(--success-border); color: #6ee7b7; }
+    .aviso.error { background: var(--danger-bg); border: 1px solid var(--danger-border); color: #fca5a5; }
+    .nota { color: var(--text-muted); font-size: 0.86rem; }
+    .inline-form { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  </style>
+</head>
+
+<!-- PÁGINA MAESTRA: ENCABEZADO Y NAVEGACIÓN POR ROL -->
+<div th:fragment="navbar">
+  <header>
+    <a class="brand" th:href="@{/}">HIDE<span>FIT</span> &middot; ORACLE MVC</a>
+    <nav th:if="${usuario != null}">
+      <a th:href="@{/}">Dashboard</a>
+      <a th:href="@{/productos}">Catálogo &amp; Stock</a>
+      <a th:href="@{/ventas}">Ventas &amp; Facturas</a>
+      <a th:if="${usuario.idRol == 1}" th:href="@{/categorias}">Categorías</a>
+      <a th:if="${usuario.idRol == 1}" th:href="@{/proveedores}">Proveedores N:M</a>
+      <a th:if="${usuario.idRol == 1}" th:href="@{/usuarios}">Usuarios</a>
+      <a th:if="${usuario.idRol == 1}" th:href="@{/diccionario}">Diccionario BD</a>
+    </nav>
+    <div th:if="${usuario != null}" style="display:flex; gap:10px; align-items:center;">
+      <span class="user-badge" th:text="${usuario.nombre} + ' (' + ${usuario.rolNombre} + ')'"></span>
+      <a class="btn btn-sm btn-outline" th:href="@{/logout}">Salir</a>
+    </div>
+  </header>
+  <main style="margin-bottom:0;">
+    <div class="aviso ok" th:if="${ok}" th:text="${ok}"></div>
+    <div class="aviso error" th:if="${error}" th:text="${error}"></div>
+  </main>
+</div>
+</html>

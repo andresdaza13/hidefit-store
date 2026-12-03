@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: head}"></head>
+<body style="display:flex; min-height:100vh; align-items:center; justify-content:center; background: radial-gradient(circle at top, #172554 0%, #070b14 70%);">
+  <div class="card" style="width:100%; max-width:420px; border-color:#1e3a8a;">
+    <div style="text-align:center; margin-bottom:20px;">
+      <div style="font-size:2rem; font-weight:800; letter-spacing:2px;">HIDE<span style="color:#38bdf8;">FIT</span></div>
+      <p class="nota">Portal de Gestión Comercial &amp; Base de Datos Oracle</p>
+    </div>
+
+    <div class="aviso ok" th:if="${ok}" th:text="${ok}"></div>
+    <div class="aviso error" th:if="${error}" th:text="${error}"></div>
+
+    <form method="post" th:action="@{/login}">
+      <label>Correo electrónico</label>
+      <input type="email" name="correo" placeholder="anthony@hidefit.com" required>
+
+      <label>Contraseña</label>
+      <input type="password" name="password" placeholder="••••••••" required>
+
+      <button class="btn" style="width:100%; margin-top:20px; padding:11px;">Iniciar Sesión</button>
+    </form>
+
+    <div style="margin-top:20px; padding-top:14px; border-top:1px solid #1e293b; font-size:0.8rem; color:#94a3b8;">
+      <strong style="color:#38bdf8;">Cuentas de prueba (DML HideFit):</strong><br>
+      &bull; Admin: <code>anthony@hidefit.com</code> / <code>admin123</code><br>
+      &bull; Vendedor: <code>carlos.mendoza@hidefit.com</code> / <code>vend2026</code><br>
+      &bull; Cliente: <code>maria.valencia@gmail.com</code> / <code>cliPass1</code>
+    </div>
+  </div>
+</body>
+</html>

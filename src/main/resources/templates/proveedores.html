@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: head}"></head>
+<body>
+<div th:replace="~{fragmentos :: navbar}"></div>
+<main>
+  <h2>Proveedores &amp; Abastecimiento N:M (PKG_PROVEEDOR)</h2>
+
+  <div class="grid-2">
+    <div class="card">
+      <h3>Registrar Proveedor</h3>
+      <form method="post" th:action="@{/proveedores/crear}" th:object="${nuevoProveedor}">
+        <label>Nombre de la Empresa</label>
+        <input th:field="*{nombreEmpresa}" required>
+        <label>Contacto Principal</label>
+        <input th:field="*{contacto}" required>
+        <label>Teléfono</label>
+        <input th:field="*{telefono}">
+        <label>Ciudad / Dirección</label>
+        <input th:field="*{direccion}">
+        <label>Correo Corporativo</label>
+        <input type="email" th:field="*{correo}" required>
+        <button class="btn" style="margin-top:16px;">Guardar Proveedor</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h3>Asignar Producto a Proveedor (Relación N:M)</h3>
+      <p class="nota">El trigger <code>TRG_PROD_PROV_RENTABILIDAD_BIU</code> rechaza costos de compra mayores o iguales al precio de venta al público.</p>
+      <form method="post" th:action="@{/proveedores/asignar}">
+        <label>Producto</label>
+        <select name="idProducto" required>
+          <option th:each="p : ${productos}" th:value="${p.idProducto}"
+                  th:text="${p.nombre} + ' (Venta: ' + ${p.precioFormateado} + ')'"></option>
+        </select>
+        <label>Proveedor</label>
+        <select name="idProveedor" required>
+          <option th:each="pr : ${proveedores}" th:value="${pr.idProveedor}" th:text="${pr.nombreEmpresa}"></option>
+        </select>
+        <label>Precio de Compra (Costo COP)</label>
+        <input type="number" step="0.01" min="1" name="precioCompra" required>
+        <label>Días de Entrega (SLA)</label>
+        <input type="number" min="1" name="diasEntrega" value="3" required>
+        <button class="btn" style="margin-top:16px;">Vincular Convenio N:M</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Convenios Activos Producto &harr; Proveedor</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Producto</th><th>Proveedor</th><th class="num">Costo Compra</th><th class="num">Entrega (Días)</th></tr>
+        </thead>
+        <tbody>
+          <tr th:each="c : ${convenios}">
+            <td><strong th:text="${c.productoNombre}"></strong></td>
+            <td th:text="${c.proveedorEmpresa}"></td>
+            <td class="num" style="color:#38bdf8;" th:text="${c.costoCop}"></td>
+            <td class="num" th:text="${c.diasEntrega} + ' días'"></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</main>
+</body>
+</html>

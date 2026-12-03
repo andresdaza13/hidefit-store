@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: head}"></head>
+<body>
+<div th:replace="~{fragmentos :: navbar}"></div>
+<main>
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+    <h2 style="margin:0;" th:text="'Factura #' + ${venta.idVenta} + ' &middot; ' + ${venta.clienteNombre}"></h2>
+    <a class="btn btn-outline" th:href="@{/ventas}">&larr; Volver a Ventas</a>
+  </div>
+
+  <div class="grid-3">
+    <div class="kpi">
+      <div class="label">Total Factura (Sincronizado por Trigger)</div>
+      <div class="value" th:text="${venta.totalCop}">$0.00</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Estado del Pedido</div>
+      <div class="value" style="font-size:1.3rem;" th:text="${venta.estado}">ESTADO</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Método &amp; Canal</div>
+      <div class="value" style="font-size:1.1rem;" th:text="${venta.metodoPago} + ' &middot; ' + ${venta.canalAtencion}"></div>
+    </div>
+  </div>
+
+  <!-- CAMBIO DE ESTADO (STAFF) -->
+  <div class="card" th:if="${usuario.idRol != 3 and venta.estado != 'CANCELADA' and venta.estado != 'ENTREGADA'}">
+    <h3>Actualizar Estado de Factura</h3>
+    <p class="nota">Si seleccionas <strong>CANCELADA</strong>, el trigger <code>TRG_VENTA_CANCELACION_AU</code> reintegrará automáticamente el stock de todos los productos.</p>
+    <form method="post" th:action="@{/ventas/{id}/estado(id=${venta.idVenta})}" class="inline-form">
+      <select name="nuevoEstado" style="width:220px;">
+        <option value="PAGADA">PAGADA</option>
+        <option value="ENVIADA">ENVIADA</option>
+        <option value="ENTREGADA">ENTREGADA</option>
+        <option value="CANCELADA">CANCELADA (Reintegra Stock)</option>
+      </select>
+      <button class="btn">Aplicar Estado</button>
+    </form>
+  </div>
+
+  <!-- AGREGAR ÍTEM (PKG_DETALLE_VENTA) -->
+  <div class="card" th:if="${venta.estado != 'CANCELADA' and venta.estado != 'ENTREGADA'}">
+    <h3>Agregar Producto a la Factura (PKG_DETALLE_VENTA)</h3>
+    <p class="nota">Si pides más unidades que el stock disponible, Oracle disparará la excepción controlada <code>ORA-20012: Stock insuficiente</code>.</p>
+    <form method="post" th:action="@{/ventas/{id}/agregar-item(id=${venta.idVenta})}" class="inline-form">
+      <div style="min-width:300px;">
+        <select name="idProducto" required>
+          <option th:each="p : ${productosDisponibles}" th:value="${p.idProducto}"
+                  th:text="${p.nombre} + ' [' + ${p.marca} + '] - Stock: ' + ${p.stockActual} + ' (' + ${p.precioFormateado} + ')'"></option>
+        </select>
+      </div>
+      <div style="width:120px;">
+        <input type="number" name="cantidad" value="1" min="1" required>
+      </div>
+      <button class="btn">+ Agregar Ítem</button>
+    </form>
+  </div>
+
+  <!-- DETALLES DE LA FACTURA -->
+  <div class="card">
+    <h3>Ítems Facturados</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Producto</th>
+            <th>Marca</th>
+            <th class="num">Precio Unitario</th>
+            <th class="num">Cantidad</th>
+            <th class="num">Subtotal</th>
+            <th th:if="${venta.estado != 'CANCELADA' and venta.estado != 'ENTREGADA'}">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="d : ${detalles}">
+            <td><strong th:text="${d.producto}"></strong></td>
+            <td th:text="${d.marca}"></td>
+            <td class="num" th:text="${d.precioUnitCop}"></td>
+            <td class="num" th:text="${d.cantidad}"></td>
+            <td class="num" style="color:#38bdf8; font-weight:700;" th:text="${d.subtotalCop}"></td>
+            <td th:if="${venta.estado != 'CANCELADA' and venta.estado != 'ENTREGADA'}" class="inline-form">
+              <form method="post" th:action="@{/ventas/{id}/actualizar-item(id=${venta.idVenta})}" class="inline-form">
+                <input type="hidden" name="idProducto" th:value="${d.idProducto}">
+                <input type="number" name="nuevaCantidad" th:value="${d.cantidad}" min="1" style="width:70px; padding:4px;">
+                <button class="btn btn-sm btn-outline">Actualizar</button>
+              </form>
+              <form method="post" th:action="@{/ventas/{id}/eliminar-item(id=${venta.idVenta})}">
+                <input type="hidden" name="idProducto" th:value="${d.idProducto}">
+                <button class="btn btn-sm btn-danger">Quitar</button>
+              </form>
+            </td>
+          </tr>
+          <tr th:if="${#lists.isEmpty(detalles)}">
+            <td colspan="6" class="nota">Esta factura aún no tiene productos agregados.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</main>
+</body>
+</html>

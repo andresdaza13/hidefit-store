@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: head}"></head>
+<body>
+<div th:replace="~{fragmentos :: navbar}"></div>
+<main>
+  <h2>Gestión de Categorías (PKG_CATEGORIA)</h2>
+  <div class="grid-2">
+    <div class="card">
+      <h3>Nueva Categoría</h3>
+      <p class="nota">El trigger <code>TRG_CATEGORIA_NOMBRE_BIU</code> convierte el nombre a MAYÚSCULAS y valida mínimo 3 caracteres.</p>
+      <form method="post" th:action="@{/categorias/crear}">
+        <label>Nombre de Categoría</label>
+        <input name="nombre" required placeholder="Ej. Suplementos">
+        <label>Descripción</label>
+        <input name="descripcion" required placeholder="Proteínas, creatinas y pre-entrenos">
+        <button class="btn" style="margin-top:16px;">Crear Categoría</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h3>Categorías Existentes</h3>
+      <table>
+        <thead>
+          <tr><th>ID</th><th>Nombre</th><th>Descripción</th><th class="num">Productos</th><th>Acción</th></tr>
+        </thead>
+        <tbody>
+          <tr th:each="c : ${categorias}">
+            <td th:text="${c.idCategoria}"></td>
+            <td><strong th:text="${c.nombre}"></strong></td>
+            <td th:text="${c.descripcion}"></td>
+            <td class="num" th:text="${c.productosAsociados}"></td>
+            <td>
+              <form method="post" th:action="@{/categorias/eliminar/{id}(id=${c.idCategoria})}"
+                    onsubmit="return confirm('¿Eliminar categoría?');">
+                <button class="btn btn-sm btn-danger">Eliminar</button>
+              </form>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</main>
+</body>
+</html>

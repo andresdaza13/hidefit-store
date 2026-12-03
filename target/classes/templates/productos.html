@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: head}"></head>
+<body>
+<div th:replace="~{fragmentos :: navbar}"></div>
+<main>
+  <h2>Catálogo de Productos &amp; Control de Inventario (PKG_PRODUCTO)</h2>
+
+  <!-- FILTROS -->
+  <div class="card">
+    <form method="get" th:action="@{/productos}" class="inline-form">
+      <div style="min-width:220px;">
+        <label style="margin-top:0;">Filtrar por Categoría</label>
+        <select name="cat" onchange="this.form.submit()">
+          <option value="">Todas las categorías</option>
+          <option th:each="c : ${categorias}" th:value="${c.idCategoria}"
+                  th:selected="${c.idCategoria == catActual}" th:text="${c.nombre}"></option>
+        </select>
+      </div>
+      <div style="min-width:180px;">
+        <label style="margin-top:0;">Filtrar por Estado</label>
+        <select name="estado" onchange="this.form.submit()">
+          <option value="">Todos</option>
+          <option value="DISPONIBLE" th:selected="${estadoActual == 'DISPONIBLE'}">DISPONIBLE</option>
+          <option value="AGOTADO" th:selected="${estadoActual == 'AGOTADO'}">AGOTADO</option>
+          <option value="DESCONTINUADO" th:selected="${estadoActual == 'DESCONTINUADO'}">DESCONTINUADO</option>
+        </select>
+      </div>
+      <div style="align-self:flex-end;">
+        <a class="btn btn-outline" th:href="@{/productos}">Limpiar filtros</a>
+      </div>
+    </form>
+  </div>
+
+  <!-- FORMULARIO CREAR (SOLO ADMIN) -->
+  <div class="card" th:if="${usuario.idRol == 1}">
+    <h3>Registrar Nuevo Producto</h3>
+    <form method="post" th:action="@{/productos/crear}" th:object="${nuevoProducto}" class="grid-3">
+      <div>
+        <label>Nombre</label>
+        <input th:field="*{nombre}" required placeholder="Ej. Straps Lifting Pro">
+      </div>
+      <div>
+        <label>Marca</label>
+        <input th:field="*{marca}" required placeholder="Ej. Rogue">
+      </div>
+      <div>
+        <label>Categoría</label>
+        <select th:field="*{idCategoria}" required>
+          <option th:each="c : ${categorias}" th:value="${c.idCategoria}" th:text="${c.nombre}"></option>
+        </select>
+      </div>
+      <div>
+        <label>Precio Venta (COP)</label>
+        <input type="number" step="0.01" min="1" th:field="*{precioVenta}" required>
+      </div>
+      <div>
+        <label>Stock Inicial</label>
+        <input type="number" min="0" th:field="*{stockActual}" value="10" required>
+      </div>
+      <div>
+        <label>Stock Mínimo</label>
+        <input type="number" min="0" th:field="*{stockMinimo}" value="5" required>
+      </div>
+      <div style="grid-column: 1 / -1;">
+        <label>Descripción</label>
+        <input th:field="*{descripcion}" placeholder="Especificaciones técnicas del producto">
+      </div>
+      <div>
+        <button class="btn">Guardar Producto</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- TABLA DE PRODUCTOS -->
+  <div class="card">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Producto</th>
+            <th>Categoría</th>
+            <th class="num">Precio COP</th>
+            <th class="num">Stock / Mín</th>
+            <th>Estado</th>
+            <th th:if="${usuario.idRol == 1}">Gestión Inventario &amp; CRUD</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="p : ${productos}">
+            <td th:text="${p.idProducto}"></td>
+            <td>
+              <strong th:text="${p.nombre}"></strong> <span class="nota" th:text="'(' + ${p.marca} + ')'"></span><br>
+              <span class="nota" th:text="${p.descripcion}"></span>
+            </td>
+            <td th:text="${p.categoriaNombre}"></td>
+            <td class="num" style="color:#38bdf8; font-weight:600;" th:text="${p.precioFormateado}"></td>
+            <td class="num" th:text="${p.stockActual} + ' / ' + ${p.stockMinimo}"></td>
+            <td>
+              <span class="pill"
+                    th:classappend="${p.estado == 'DISPONIBLE'} ? 'pill-ok' : (${p.estado == 'AGOTADO'} ? 'pill-bad' : 'pill-warn')"
+                    th:text="${p.estado}"></span>
+            </td>
+            <td th:if="${usuario.idRol == 1}">
+              <div class="inline-form">
+                <!-- Ajustar stock (+/-) -->
+                <form method="post" th:action="@{/productos/stock}" class="inline-form">
+                  <input type="hidden" name="idProducto" th:value="${p.idProducto}">
+                  <input type="number" name="deltaCantidad" value="5" style="width:68px; padding:4px 6px;" title="Cantidad a sumar o restar">
+                  <button class="btn btn-sm btn-outline" title="Ajustar Stock">± Stock</button>
+                </form>
+                <!-- Eliminar -->
+                <form method="post" th:action="@{/productos/eliminar/{id}(id=${p.idProducto})}"
+                      onsubmit="return confirm('¿Eliminar producto? Oracle impedirá borrarlo si tiene ventas.');">
+                  <button class="btn btn-sm btn-danger">Eliminar</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</main>
+</body>
+</html>
